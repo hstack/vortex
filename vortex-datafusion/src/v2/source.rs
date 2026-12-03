@@ -384,59 +384,60 @@ impl VortexDataSource {
 ///
 /// Use [`crate::VortexSource`] instead when DataFusion should discover and plan
 /// `.vortex` files on its own.
+#[allow(missing_docs)]
 #[derive(Clone)]
 pub struct VortexDataSource {
     /// The Vortex data source.
-    data_source: DataSourceRef,
+    pub data_source: DataSourceRef,
     /// Vortex session handle.
-    session: VortexSession,
-    expression_converter: Arc<dyn ExpressionConverter>,
-    initial_ordering: Option<LexOrdering>,
-    output_ordering: Option<LexOrdering>,
-    metrics: ExecutionPlanMetricsSet,
-    output_partitions: usize,
+    pub session: VortexSession,
+    pub expression_converter: Arc<dyn ExpressionConverter>,
+    pub initial_ordering: Option<LexOrdering>,
+    pub output_ordering: Option<LexOrdering>,
+    pub metrics: ExecutionPlanMetricsSet,
+    pub output_partitions: usize,
 
     // --- Phase 1: Initial (from the builder, before any optimizer pushdown) ---
     /// The Arrow schema of the data source before any DataFusion projection pushdown.
-    initial_schema: SchemaRef,
+    pub initial_schema: SchemaRef,
     /// The initial Vortex projection expression (e.g. column selection from the builder).
-    initial_projection: Expression,
+    pub initial_projection: Expression,
     /// Column statistics for the initial projection columns.
     #[expect(dead_code)]
-    initial_statistics: Vec<ColumnStatistics>,
+    pub initial_statistics: Vec<ColumnStatistics>,
 
     // --- Phase 2: Projected (pushed into the Vortex scan) ---
     /// The Vortex projection expression sent in the [`ScanRequest`].
     /// Composed with `initial_projection` so it operates on the original source columns.
-    projected_projection: Expression,
+    pub projected_projection: Expression,
     /// The Arrow schema of the Vortex scan output (before any leftover projection).
-    projected_schema: SchemaRef,
+    pub projected_schema: SchemaRef,
     /// Column statistics for the projected (scan output) columns.
-    projected_statistics: Vec<ColumnStatistics>,
+    pub projected_statistics: Vec<ColumnStatistics>,
 
     // --- Phase 3: Leftover (applied by DataFusion after the scan) ---
     /// DataFusion projection expressions that could not be pushed into the Vortex scan.
     /// Applied after converting arrays to record batches in [`DataSource::open`].
     /// `None` when all projection expressions were successfully pushed down.
-    leftover_projection: Option<ProjectionExprs>,
+    pub leftover_projection: Option<ProjectionExprs>,
     /// The Arrow schema after applying the leftover projection.
     /// This is the output schema seen by DataFusion.
-    leftover_schema: SchemaRef,
+    pub leftover_schema: SchemaRef,
     /// Column statistics matching `leftover_schema`.
-    leftover_statistics: Vec<ColumnStatistics>,
+    pub leftover_statistics: Vec<ColumnStatistics>,
 
     /// An optional filter expression.
     /// Populated by [`DataSource::try_pushdown_filters`] when DataFusion pushes filters down.
-    filter: Option<Expression>,
-    dynamic_filters: Vec<Arc<dyn PhysicalExpr>>,
+    pub filter: Option<Expression>,
+    pub dynamic_filters: Vec<Arc<dyn PhysicalExpr>>,
     /// An optional row limit populated by [`DataSource::with_fetch`].
-    limit: Option<usize>,
+    pub limit: Option<usize>,
     /// Whether to preserve the order of the output rows.
-    ordered: bool,
+    pub ordered: bool,
 
     /// Target Arrow conversion concurrency when only one output partition is exposed.
     /// Each unordered output partition opens at most two Scan API partitions concurrently.
-    target_parallelism: usize,
+    pub target_parallelism: usize,
 }
 
 impl fmt::Debug for VortexDataSource {
