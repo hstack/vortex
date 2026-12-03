@@ -277,11 +277,12 @@ pub async fn open_cached(
 }
 
 /// A [`LayoutReaderFactory`] that lazily opens a single Vortex file and returns its layout reader.
-struct VortexFileReaderFactory {
-    fs: FileSystemRef,
-    file: FileListing,
-    session: VortexSession,
-    open_options_fn: Arc<dyn Fn(VortexOpenOptions) -> VortexOpenOptions + Send + Sync>,
+#[allow(missing_docs)]
+pub struct VortexFileReaderFactory {
+    pub fs: FileSystemRef,
+    pub file: FileListing,
+    pub session: VortexSession,
+    pub open_options_fn: Arc<dyn Fn(VortexOpenOptions) -> VortexOpenOptions + Send + Sync>,
 }
 
 #[async_trait]
