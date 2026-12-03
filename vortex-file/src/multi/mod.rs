@@ -157,6 +157,7 @@ impl MultiFileDataSource {
                     )
                 }
             }))
+            .boxed()
             .buffered(GLOB_RESOLUTION_CONCURRENCY)
             .try_collect()
             .await?;
