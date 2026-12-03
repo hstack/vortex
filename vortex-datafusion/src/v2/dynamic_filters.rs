@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: Copyright the Vortex contributors
 
+use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
@@ -26,6 +27,7 @@ use vortex::expr::pack;
 use vortex::expr::root;
 use vortex::expr::transform::find_between;
 use vortex::expr::transform::replace;
+use vortex::scalar_fn::fns::dynamic_expression::DynamicExpression;
 use vortex::scalar_fn::fns::dynamic_expression::DynamicExpressionSource;
 use vortex::scalar_fn::fns::dynamic_expression::input_field_name;
 use vortex::scalar_fn::fns::operators::Operator;
@@ -33,7 +35,8 @@ use vortex::scalar_fn::fns::operators::Operator;
 use crate::convert::ExpressionConverter;
 use crate::convert::exprs::is_infallible;
 
-pub(crate) fn convert_dynamic_filter(
+/// Converts a DataFusion filter to a Vortex predicate for pushdown.
+pub fn convert_dynamic_filter(
     expression: Arc<dyn PhysicalExpr>,
     schema: SchemaRef,
     converter: Arc<dyn ExpressionConverter>,
@@ -98,6 +101,13 @@ struct DataFusionDynamicFilter {
     schema: SchemaRef,
     scope_projection: Expression,
     converter: Arc<dyn ExpressionConverter>,
+}
+
+/// Returns the original DataFusion expression if `node` wraps a DataFusion dynamic filter.
+pub fn datafusion_dynamic_expr(node: &Expression) -> Option<&Arc<dyn PhysicalExpr>> {
+    let source: &dyn Any = node.as_opt::<DynamicExpression>()?.source().as_ref();
+    let filter = source.downcast_ref::<DataFusionDynamicFilter>()?;
+    Some(&filter.expression)
 }
 
 impl fmt::Debug for DataFusionDynamicFilter {

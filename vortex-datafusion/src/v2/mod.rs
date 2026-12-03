@@ -40,5 +40,7 @@ mod table;
 #[cfg(test)]
 mod tests;
 
+pub use dynamic_filters::convert_dynamic_filter;
+pub use dynamic_filters::datafusion_dynamic_expr;
 pub use source::VortexDataSource;
 pub use table::VortexTable;
