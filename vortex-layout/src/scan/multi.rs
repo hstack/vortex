@@ -95,6 +95,7 @@ pub struct MultiLayoutDataSource {
     /// Resolved files in source order, when built from file listings.
     pub file_listings: Arc<[(FileListing, FileSystemRef)]>,
     concurrency: usize,
+    pub source_url: Option<String>
 }
 
 pub enum MultiLayoutChild {
@@ -167,6 +168,7 @@ impl MultiLayoutDataSource {
             children: children.into(),
             file_listings: Arc::default(),
             concurrency,
+            source_url: None,
         }
     }
 
@@ -205,6 +207,7 @@ impl MultiLayoutDataSource {
                 .collect(),
             file_listings: Arc::default(),
             concurrency,
+            source_url: None,
         }
     }
 
