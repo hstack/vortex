@@ -3,6 +3,7 @@
 
 //! Predicates with fixed inputs and a body that changes during execution.
 
+use std::any::Any;
 use std::fmt::Debug;
 use std::fmt::Display;
 use std::fmt::Formatter;
@@ -35,7 +36,7 @@ use crate::validity::Validity;
 
 /// A source of a predicate that can change while a query runs, such as the build-side bounds of
 /// a hash join or the threshold of a top-N operator in a compute engine.
-pub trait DynamicExpressionSource: Debug + Display + Send + Sync + 'static {
+pub trait DynamicExpressionSource: Any + Debug + Display + Send + Sync + 'static {
     /// A monotonically increasing counter, incremented whenever [`Self::current`] can return a
     /// different predicate, including a bound becoming available or a filter completing.
     /// A generation must not be reused for another predicate.
