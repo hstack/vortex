@@ -89,7 +89,7 @@ pub type DataSourceRef = Arc<dyn DataSource>;
 /// the filesystem this glob references.
 /// See MultiFileDataSource in vortex-file/src/multi/mod.rs
 #[async_trait]
-pub trait DataSource: 'static + Send + Sync {
+pub trait DataSource: Any + 'static + Send + Sync {
     /// Returns the dtype of the source.
     fn dtype(&self) -> &DType;
 
