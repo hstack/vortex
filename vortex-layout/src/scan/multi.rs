@@ -47,6 +47,8 @@ use vortex_error::SharedVortexResult;
 use vortex_error::VortexResult;
 use vortex_error::vortex_bail;
 use vortex_error::vortex_err;
+use vortex_io::filesystem::FileListing;
+use vortex_io::filesystem::FileSystemRef;
 use vortex_io::session::RuntimeSessionExt;
 use vortex_mask::Mask;
 use vortex_scan::DataSource;
@@ -90,6 +92,8 @@ pub struct MultiLayoutDataSource {
     dtype: DType,
     session: VortexSession,
     children: Arc<[MultiLayoutChild]>,
+    /// Resolved files in source order, when built from file listings.
+    pub file_listings: Arc<[(FileListing, FileSystemRef)]>,
     concurrency: usize,
 }
 
@@ -161,6 +165,7 @@ impl MultiLayoutDataSource {
             dtype,
             session: session.clone(),
             children: children.into(),
+            file_listings: Arc::default(),
             concurrency,
         }
     }
@@ -198,8 +203,14 @@ impl MultiLayoutDataSource {
                 .zip_eq(sizes)
                 .map(|(factory, byte_size)| MultiLayoutChild::Deferred { factory, byte_size })
                 .collect(),
+            file_listings: Arc::default(),
             concurrency,
         }
+    }
+
+    /// Borrow the saved file listings without accessing storage.
+    pub fn list_files(&self) -> &[(FileListing, FileSystemRef)] {
+        &self.file_listings
     }
 
     pub fn children(&self) -> &[MultiLayoutChild] {

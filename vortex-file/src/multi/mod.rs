@@ -189,12 +189,13 @@ impl MultiFileDataSource {
             })
             .collect();
 
-        let inner = MultiLayoutDataSource::new_with_first(
+        let mut inner = MultiLayoutDataSource::new_with_first(
             first_reader,
             factories,
             byte_sizes,
             &self.session,
         );
+        inner.file_listings = all_files.into();
 
         debug!(file_count, dtype = %inner.dtype(), "built MultiFileDataSource");
 
